@@ -1,0 +1,254 @@
+#define ___ &trans
+
+// Keep these indices in sync with the layer order in keymap below.
+#define L_BASE 0
+#define L_NN 1
+#define L_SYM 2
+#define L_MOUSE 3
+#define L_MED 4
+#define L_FUN 5
+#define L_BLUETOOTH 6
+#define L_MIRROR 7
+#define L_MIRROR_NN 8
+#define L_SELECTOR 9
+
+#define CK_PRIOR_IDLE 150
+#define CK_QUICK_TAP 200
+#define CK_LEFT_HAND_KEYS 0 1 2 3 4 10 11 12 13 14 20 21 22 23 24 30 31 32
+#define CK_RIGHT_HAND_KEYS 5 6 7 8 9 15 16 17 18 19 25 26 27 28 29 33 34 35
+
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/bt.h>
+
+#include <dt-bindings/zmk/pointing.h>
+#include <input/processors.dtsi>
+
+&sl {
+    release-after-ms = <1500>;
+};
+
+/ {
+    chosen {
+        zmk,physical-layout = &foostan_corne_5col_layout;
+    };
+
+    // l/r = hand, m = modifier, l = layer, i = prior idle; tl = thumb layer.
+    behaviors {
+        // Select any modifiers, select a mirror layer last, then release the thumb.
+        sticky_mod: sticky_mod {
+            compatible = "zmk,behavior-sticky-key";
+            #binding-cells = <1>;
+            bindings = <&kp>;
+            release-after-ms = <1500>;
+            lazy;
+            ignore-modifiers;
+        };
+
+        // macOS filters short Caps Lock presses; send a fixed-length tap.
+        caps_lock: caps_lock {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            tap-ms = <200>;
+            wait-ms = <0>;
+            bindings = <&kp CAPS>;
+        };
+
+        lm: lm {
+            compatible = "zmk,behavior-hold-tap";
+            flavor = "balanced";
+            bindings = <&kp>, <&kp>;
+            #binding-cells = <2>;
+            tapping-term-ms = <200>;
+            quick-tap-ms = <CK_QUICK_TAP>;
+            hold-trigger-key-positions = <CK_RIGHT_HAND_KEYS>;
+            hold-trigger-on-release;
+        };
+
+        rm: rm {
+            compatible = "zmk,behavior-hold-tap";
+            flavor = "balanced";
+            bindings = <&kp>, <&kp>;
+            #binding-cells = <2>;
+            tapping-term-ms = <200>;
+            quick-tap-ms = <CK_QUICK_TAP>;
+            hold-trigger-key-positions = <CK_LEFT_HAND_KEYS>;
+            hold-trigger-on-release;
+        };
+
+        lmi: lmi {
+            compatible = "zmk,behavior-hold-tap";
+            flavor = "balanced";
+            bindings = <&kp>, <&kp>;
+            #binding-cells = <2>;
+            tapping-term-ms = <200>;
+            quick-tap-ms = <CK_QUICK_TAP>;
+            require-prior-idle-ms = <CK_PRIOR_IDLE>;
+            hold-trigger-key-positions = <CK_RIGHT_HAND_KEYS>;
+            hold-trigger-on-release;
+        };
+
+        rmi: rmi {
+            compatible = "zmk,behavior-hold-tap";
+            flavor = "balanced";
+            bindings = <&kp>, <&kp>;
+            #binding-cells = <2>;
+            tapping-term-ms = <200>;
+            quick-tap-ms = <CK_QUICK_TAP>;
+            require-prior-idle-ms = <CK_PRIOR_IDLE>;
+            hold-trigger-key-positions = <CK_LEFT_HAND_KEYS>;
+            hold-trigger-on-release;
+        };
+
+        // Thumb layer-taps are not restricted to the opposite hand.
+        tl: tl {
+            compatible = "zmk,behavior-hold-tap";
+            flavor = "balanced";
+            bindings = <&mo>, <&kp>;
+            #binding-cells = <2>;
+            tapping-term-ms = <200>;
+            quick-tap-ms = <CK_QUICK_TAP>;
+        };
+
+        ll: ll {
+            compatible = "zmk,behavior-hold-tap";
+            flavor = "balanced";
+            bindings = <&mo>, <&kp>;
+            #binding-cells = <2>;
+            tapping-term-ms = <200>;
+            quick-tap-ms = <CK_QUICK_TAP>;
+            hold-trigger-key-positions = <CK_RIGHT_HAND_KEYS>;
+            hold-trigger-on-release;
+        };
+
+        rl: rl {
+            compatible = "zmk,behavior-hold-tap";
+            flavor = "balanced";
+            bindings = <&mo>, <&kp>;
+            #binding-cells = <2>;
+            tapping-term-ms = <200>;
+            quick-tap-ms = <CK_QUICK_TAP>;
+            hold-trigger-key-positions = <CK_LEFT_HAND_KEYS>;
+            hold-trigger-on-release;
+        };
+    };
+
+    combos {
+        compatible = "zmk,combos";
+        combo_media {
+            timeout-ms = <40>;
+            key-positions = <12 23>;
+            bindings = <&mo L_MED>;
+            slow-release;
+            require-prior-idle-ms = <CK_PRIOR_IDLE>;
+        };
+        combo_function {
+            timeout-ms = <40>;
+            key-positions = <17 26>;
+            bindings = <&mo L_FUN>;
+            slow-release;
+            require-prior-idle-ms = <CK_PRIOR_IDLE>;
+        };
+        combo_bluetooth {
+            timeout-ms = <50>;
+            key-positions = <0 1 2 3 30>;
+            bindings = <&mo L_BLUETOOTH>;
+            require-prior-idle-ms = <1000>;
+        };
+    };
+
+    keymap {
+        compatible = "zmk,keymap";
+
+        colemak {
+            bindings = <
+&kp Q               &kp W               &kp F               &kp P               &kp B               &kp J               &kp L               &kp U               &kp Y               &kp SQT
+&kp A               &ll L_SYM R         &kp S               &kp T               &kp G               &kp M               &kp N               &kp E               &rl L_SYM I         &kp O
+&lm LSHIFT Z        &lmi LCTRL X        &lmi LGUI C         &lmi LALT D         &kp V               &kp K               &rmi LALT H         &rmi LGUI COMMA     &rmi LCTRL DOT      &rm LSHIFT FSLH
+                                        &mo L_SELECTOR      &tl L_NN SPACE      &kp ESC             &tl L_MOUSE RET     &tl L_NN BSPC       &mo L_SELECTOR
+            >;
+        };
+
+        num_nav {
+            bindings = <
+___                 &kp N7              &kp N8              &kp N9              &caps_lock          ___                 ___                 &kp PG_UP           &kp PG_DN           ___
+&kp N0              &kp N4              &kp N5              &kp N6              &caps_word          &kp LEFT            &kp DOWN            &kp UP              &kp RIGHT           &kp DEL
+___                 &lm LCTRL N1        &lm LGUI N2         &lm LALT N3         ___                 ___                 ___                 &rm LGUI HOME       &rm LCTRL END       ___
+                                        ___                 ___                 ___                 &kp LS(TAB)         &kp TAB             ___
+            >;
+        };
+
+        sym {
+            bindings = <
+&kp TILDE           &kp HASH            &kp STAR            &kp PLUS            ___                 ___                 &kp AT              &kp LBKT            &kp RBKT            &kp GRAVE
+&kp EQUAL           &kp CARET           &kp DLLR            &kp MINUS           ___                 ___                 &kp COLON           &kp LPAR            &kp RPAR            &kp SEMI
+&lm LSHIFT EXCL     &lm LCTRL PIPE      &lm LGUI AMPS       &lm LALT PRCNT      ___                 ___                 &rm LALT UNDER      &rm LGUI LBRC       &rm LCTRL RBRC      &rm LSHIFT BSLH
+                                        ___                 ___                 ___                 ___                 ___                 ___
+            >;
+        };
+
+        mouse {
+            bindings = <
+___                 &mkp MB4            &mmv MOVE_UP        &mkp MB5            ___                 ___                 ___                 ___                 ___                 ___
+___                 &mmv MOVE_LEFT      &mmv MOVE_DOWN      &mmv MOVE_RIGHT     &mkp MCLK           ___                 ___                 ___                 ___                 ___
+___                 &msc SCRL_LEFT      &msc SCRL_UP        &msc SCRL_DOWN      &msc SCRL_RIGHT     ___                 ___                 ___                 ___                 ___
+                                        ___                 &mkp LCLK           &mkp RCLK           ___                 ___                 ___
+            >;
+        };
+
+        media {
+            bindings = <
+___                 ___                 ___                 ___                 ___                 ___                 ___                 ___                 ___                 ___
+___                 ___                 ___                 ___                 ___                 &kp C_PREV          &kp C_VOL_DN        &kp C_VOL_UP        &kp C_NEXT          ___
+___                 ___                 ___                 ___                 ___                 &kp C_PP            &kp C_BRI_DN        &kp C_BRI_UP        &kp C_MUTE          &kp LC(LS(C_EJECT))
+                                        ___                 ___                 ___                 ___                 ___                 ___
+            >;
+        };
+
+        function {
+            bindings = <
+&kp F12             &kp F7              &kp F8              &kp F9              ___                 ___                 ___                 ___                 ___                 ___
+&kp F11             &kp F4              &kp F5              &kp F6              ___                 ___                 ___                 ___                 ___                 ___
+&kp F10             &kp F1              &kp F2              &kp F3              ___                 ___                 ___                 ___                 ___                 ___
+                                        ___                 ___                 ___                 ___                 ___                 ___
+            >;
+        };
+
+        bluetooth {
+            bindings = <
+___                 ___                 ___                 ___                 ___                 ___                 ___                 ___                 ___                 ___
+___                 ___                 ___                 ___                 ___                 ___                 &bt BT_NXT          &bt BT_PRV          ___                 ___
+___                 ___                 ___                 ___                 ___                 ___                 ___                 ___                 ___                 &bt BT_CLR
+                                        ___                 ___                 ___                 ___                 ___                 ___
+            >;
+        };
+
+        mirror {
+            bindings = <
+&kp SQT             &kp Y               &kp U               &kp L               &kp J               &kp B               &kp P               &kp F               &kp W               &kp Q
+&kp O               &kp I               &kp E               &kp N               &kp M               &kp G               &kp T               &kp S               &kp R               &kp A
+&kp FSLH            &kp DOT             &kp COMMA           &kp H               &kp K               &kp V               &kp D               &kp C               &kp X               &kp Z
+                                        ___                 ___                 ___                 ___                 ___                 ___
+            >;
+        };
+
+        mirror_num_nav {
+            bindings = <
+___                 &kp PG_DN           &kp PG_UP           ___                 ___                 &caps_lock          &kp N9              &kp N8              &kp N7              ___
+&kp DEL             &kp RIGHT           &kp UP              &kp DOWN            &kp LEFT            &caps_word          &kp N6              &kp N5              &kp N4              &kp N0
+___                 &lm LCTRL END       &lm LGUI HOME       ___                 ___                 ___                 &rm LALT N3         &rm LGUI N2         &rm LCTRL N1        ___
+                                        ___                 &kp TAB             &kp LS(TAB)         ___                 ___                 ___
+            >;
+        };
+
+        // Put this one last so that we can select L_MIRROR and then LGUI without going to the mirror layer right away
+        selector {
+            bindings = <
+___                 ___                 ___                 ___                 ___                 ___                 ___                 ___                 ___                 ___
+___                 ___                 &sl L_MIRROR_NN     &sl L_MIRROR        ___                 ___                 &sl L_MIRROR        &sl L_MIRROR_NN     ___                 ___
+&sticky_mod LSHIFT  &sticky_mod LCTRL   &sticky_mod LGUI    &sticky_mod LALT    ___                 ___                 &sticky_mod LALT    &sticky_mod LGUI    &sticky_mod LCTRL   &sticky_mod LSHIFT
+                                        ___                 ___                 ___                 ___                 ___                 ___
+            >;
+        };
+    };
+};
